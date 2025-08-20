@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #2980b9, #6dd5fa);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .weather-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+        }
+
+        input {
+            padding: 10px;
+            width: 80%;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #0066cc;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .info {
+            margin-top: 20px;
+        }
+
+        .info h2 {
+            margin: 10px 0;
+        }
+
+        .info img {
+            width: 80px;
+        }
+
+        .error {
+            color: #ffbaba;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌤️ Weather App</h1>
+    <div class="weather-box">
+        <input type="text" id="cityInput" placeholder="Enter city name" />
+        <button onclick="getWeather()">Search</button>
+
+        <div class="info" id="weatherInfo"></div>
+        <div class="error" id="errorMsg"></div>
+    </div>
+
+    <script>
+        const API_KEY = '3f7d4c123456789abcdef12345678901'; // 🔁 Replace with your OpenWeatherMap API key
+
+        async function getWeather() {
+            const city = document.getElementById("cityInput").value.trim();
+            const weatherInfo = document.getElementById("weatherInfo");
+            const errorMsg = document.getElementById("errorMsg");
+            weatherInfo.innerHTML = '';
+            errorMsg.textContent = '';
+
+            if (!city) {
+                errorMsg.textContent = "Please enter a city name.";
+                return;
+            }
+
+            try {
+                const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data.cod != 200) {
+                    errorMsg.textContent = "City not found.";
+                    return;
+                }
+
+                const iconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+                weatherInfo.innerHTML = `
+          <h2>${data.name}, ${data.sys.country}</h2>
+          <img src="${iconUrl}" alt="${data.weather[0].description}" />
+          <p><strong>Temperature:</strong> ${data.main.temp}°C</p>
+          <p><strong>Condition:</strong> ${data.weather[0].main}</p>
+        `;
+            } catch (err) {
+                errorMsg.textContent = "Failed to fetch weather data.";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
